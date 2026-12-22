@@ -9,10 +9,12 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.fintrack.dto.ExpenseRequest;
-import com.fintrack.entity.Expense;
+import com.fintrack.dto.ExpenseResponse;
+import com.fintrack.entity.TransactionType;
 import com.fintrack.service.ExpenseService;
 
 import jakarta.validation.Valid;
@@ -29,7 +31,7 @@ public class ExpenseController {
 
     // Create Expense
     @PostMapping("/api/expenses")
-    public Expense addExpense(
+    public ExpenseResponse addExpense(
             @Valid @RequestBody ExpenseRequest request) {
 
         return expenseService.addExpense(request);
@@ -37,14 +39,29 @@ public class ExpenseController {
 
     // Get All Expenses
     @GetMapping("/api/expenses")
-    public List<Expense> getAllExpenses() {
+    public List<ExpenseResponse> getAllExpenses() {
 
         return expenseService.getAllExpenses();
     }
 
+    // Get Transactions by Type
+    @GetMapping("/api/expenses/filter")
+    public List<ExpenseResponse> getTransactionsByType(
+            @RequestParam TransactionType type) {
+
+        return expenseService.getTransactionsByType(type);
+    }
+    // Get Transactions by Category
+@GetMapping("/api/expenses/category")
+public List<ExpenseResponse> getTransactionsByCategory(
+        @RequestParam String category) {
+
+    return expenseService.getTransactionsByCategory(category);
+}
+
     // Update Expense
     @PutMapping("/api/expenses/{id}")
-    public Expense updateExpense(
+    public ExpenseResponse updateExpense(
             @PathVariable Long id,
             @Valid @RequestBody ExpenseRequest request) {
 

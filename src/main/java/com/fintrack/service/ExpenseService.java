@@ -6,7 +6,9 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import com.fintrack.dto.ExpenseRequest;
+import com.fintrack.dto.ExpenseResponse;
 import com.fintrack.entity.Expense;
+import com.fintrack.entity.TransactionType;
 import com.fintrack.repository.ExpenseRepository;
 
 @Service
@@ -14,31 +16,79 @@ public class ExpenseService {
 
     private final ExpenseRepository expenseRepository;
 
-    // Constructor Injection
     public ExpenseService(ExpenseRepository expenseRepository) {
         this.expenseRepository = expenseRepository;
     }
 
     // Create Expense
-    public Expense addExpense(ExpenseRequest request) {
+    public ExpenseResponse addExpense(ExpenseRequest request) {
 
         Expense expense = new Expense();
 
         expense.setTitle(request.getTitle());
         expense.setAmount(request.getAmount());
         expense.setCategory(request.getCategory());
+        expense.setType(request.getType());
 
-        return expenseRepository.save(expense);
+        Expense savedExpense = expenseRepository.save(expense);
+
+        return new ExpenseResponse(
+                savedExpense.getId(),
+                savedExpense.getTitle(),
+                savedExpense.getAmount(),
+                savedExpense.getCategory(),
+                savedExpense.getType()
+        );
     }
 
     // Get All Expenses
-    public List<Expense> getAllExpenses() {
+    public List<ExpenseResponse> getAllExpenses() {
 
-        return expenseRepository.findAll();
+        List<Expense> expenses = expenseRepository.findAll();
+
+        return expenses.stream()
+                .map(expense -> new ExpenseResponse(
+                        expense.getId(),
+                        expense.getTitle(),
+                        expense.getAmount(),
+                        expense.getCategory(),
+                        expense.getType()
+                ))
+                .toList();
     }
 
+    // Get Expenses by Transaction Type
+public List<ExpenseResponse> getTransactionsByType(TransactionType type) {
+
+    List<Expense> expenses = expenseRepository.findByType(type);
+
+    return expenses.stream()
+            .map(expense -> new ExpenseResponse(
+                    expense.getId(),
+                    expense.getTitle(),
+                    expense.getAmount(),
+                    expense.getCategory(),
+                    expense.getType()
+            ))
+            .toList();
+}
+// Get Transactions by Category
+public List<ExpenseResponse> getTransactionsByCategory(String category) {
+
+    List<Expense> expenses = expenseRepository.findByCategory(category);
+
+    return expenses.stream()
+            .map(expense -> new ExpenseResponse(
+                    expense.getId(),
+                    expense.getTitle(),
+                    expense.getAmount(),
+                    expense.getCategory(),
+                    expense.getType()
+            ))
+            .toList();
+}
     // Update Expense
-    public Expense updateExpense(Long id, ExpenseRequest request) {
+    public ExpenseResponse updateExpense(Long id, ExpenseRequest request) {
 
         Expense expense = expenseRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Expense not found"));
@@ -46,8 +96,17 @@ public class ExpenseService {
         expense.setTitle(request.getTitle());
         expense.setAmount(request.getAmount());
         expense.setCategory(request.getCategory());
+        expense.setType(request.getType());
 
-        return expenseRepository.save(expense);
+        Expense updatedExpense = expenseRepository.save(expense);
+
+        return new ExpenseResponse(
+                updatedExpense.getId(),
+                updatedExpense.getTitle(),
+                updatedExpense.getAmount(),
+                updatedExpense.getCategory(),
+                updatedExpense.getType()
+        );
     }
 
     // Delete Expense

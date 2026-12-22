@@ -3,6 +3,8 @@ package com.fintrack.dto;
 
 import java.math.BigDecimal;
 
+import com.fintrack.entity.TransactionType;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -18,6 +20,9 @@ public class ExpenseRequest {
 
     @NotBlank(message = "Category is required")
     private String category;
+
+    @NotNull(message = "Transaction type is required")
+    private TransactionType type;
 
     public String getTitle() {
         return title;
@@ -41,5 +46,13 @@ public class ExpenseRequest {
 
     public void setCategory(String category) {
         this.category = category;
+    }
+
+    public TransactionType getType() {
+        return type;
+    }
+
+    public void setType(TransactionType type) {
+        this.type = type;
     }
 }
