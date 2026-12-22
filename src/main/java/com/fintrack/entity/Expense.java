@@ -2,6 +2,7 @@
 package com.fintrack.entity;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -27,6 +28,8 @@ public class Expense {
 
     @Enumerated(EnumType.STRING)
     private TransactionType type;
+
+    private LocalDate transactionDate;
 
     public Expense() {
     }
@@ -69,5 +72,13 @@ public class Expense {
 
     public void setType(TransactionType type) {
         this.type = type;
+    }
+
+    public LocalDate getTransactionDate() {
+        return transactionDate;
+    }
+
+    public void setTransactionDate(LocalDate transactionDate) {
+        this.transactionDate = transactionDate;
     }
 }

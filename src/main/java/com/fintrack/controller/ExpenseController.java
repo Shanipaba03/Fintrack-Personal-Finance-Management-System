@@ -1,8 +1,10 @@
 
 package com.fintrack.controller;
 
+import java.time.LocalDate;
 import java.util.List;
 
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -52,12 +54,21 @@ public class ExpenseController {
         return expenseService.getTransactionsByType(type);
     }
     // Get Transactions by Category
-@GetMapping("/api/expenses/category")
-public List<ExpenseResponse> getTransactionsByCategory(
+    @GetMapping("/api/expenses/category")
+    public List<ExpenseResponse> getTransactionsByCategory(
         @RequestParam String category) {
 
     return expenseService.getTransactionsByCategory(category);
 }
+    // Get Transactions by Date Range
+@GetMapping("/api/expenses/date-range")
+public List<ExpenseResponse> getTransactionsByDateRange(
+        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
+
+    return expenseService.getTransactionsByDateRange(startDate, endDate);
+}
+
 
     // Update Expense
     @PutMapping("/api/expenses/{id}")

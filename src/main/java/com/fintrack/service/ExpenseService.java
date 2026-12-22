@@ -1,6 +1,7 @@
 
 package com.fintrack.service;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -29,6 +30,7 @@ public class ExpenseService {
         expense.setAmount(request.getAmount());
         expense.setCategory(request.getCategory());
         expense.setType(request.getType());
+        expense.setTransactionDate(request.getTransactionDate());
 
         Expense savedExpense = expenseRepository.save(expense);
 
@@ -37,7 +39,8 @@ public class ExpenseService {
                 savedExpense.getTitle(),
                 savedExpense.getAmount(),
                 savedExpense.getCategory(),
-                savedExpense.getType()
+                savedExpense.getType(),
+                savedExpense.getTransactionDate()
         );
     }
 
@@ -52,15 +55,53 @@ public class ExpenseService {
                         expense.getTitle(),
                         expense.getAmount(),
                         expense.getCategory(),
-                        expense.getType()
+                        expense.getType(),
+                        expense.getTransactionDate()
                 ))
                 .toList();
     }
 
     // Get Expenses by Transaction Type
-public List<ExpenseResponse> getTransactionsByType(TransactionType type) {
+    public List<ExpenseResponse> getTransactionsByType(TransactionType type) {
 
-    List<Expense> expenses = expenseRepository.findByType(type);
+        List<Expense> expenses = expenseRepository.findByType(type);
+
+        return expenses.stream()
+                .map(expense -> new ExpenseResponse(
+                        expense.getId(),
+                        expense.getTitle(),
+                        expense.getAmount(),
+                        expense.getCategory(),
+                        expense.getType(),
+                        expense.getTransactionDate()
+                ))
+                .toList();
+    }
+
+    // Get Transactions by Category
+    public List<ExpenseResponse> getTransactionsByCategory(String category) {
+
+        List<Expense> expenses = expenseRepository.findByCategory(category);
+
+        return expenses.stream()
+                .map(expense -> new ExpenseResponse(
+                        expense.getId(),
+                        expense.getTitle(),
+                        expense.getAmount(),
+                        expense.getCategory(),
+                        expense.getType(),
+                        expense.getTransactionDate()
+                ))
+                .toList();
+    }
+
+    // Get Transactions by Date Range
+    public List<ExpenseResponse> getTransactionsByDateRange(
+        LocalDate startDate,
+        LocalDate endDate) {
+
+    List<Expense> expenses =
+            expenseRepository.findByTransactionDateBetween(startDate, endDate);
 
     return expenses.stream()
             .map(expense -> new ExpenseResponse(
@@ -68,25 +109,12 @@ public List<ExpenseResponse> getTransactionsByType(TransactionType type) {
                     expense.getTitle(),
                     expense.getAmount(),
                     expense.getCategory(),
-                    expense.getType()
+                    expense.getType(),
+                    expense.getTransactionDate()
             ))
             .toList();
-}
-// Get Transactions by Category
-public List<ExpenseResponse> getTransactionsByCategory(String category) {
+    }
 
-    List<Expense> expenses = expenseRepository.findByCategory(category);
-
-    return expenses.stream()
-            .map(expense -> new ExpenseResponse(
-                    expense.getId(),
-                    expense.getTitle(),
-                    expense.getAmount(),
-                    expense.getCategory(),
-                    expense.getType()
-            ))
-            .toList();
-}
     // Update Expense
     public ExpenseResponse updateExpense(Long id, ExpenseRequest request) {
 
@@ -97,6 +125,7 @@ public List<ExpenseResponse> getTransactionsByCategory(String category) {
         expense.setAmount(request.getAmount());
         expense.setCategory(request.getCategory());
         expense.setType(request.getType());
+        expense.setTransactionDate(request.getTransactionDate());
 
         Expense updatedExpense = expenseRepository.save(expense);
 
@@ -105,7 +134,8 @@ public List<ExpenseResponse> getTransactionsByCategory(String category) {
                 updatedExpense.getTitle(),
                 updatedExpense.getAmount(),
                 updatedExpense.getCategory(),
-                updatedExpense.getType()
+                updatedExpense.getType(),
+                updatedExpense.getTransactionDate()
         );
     }
 
