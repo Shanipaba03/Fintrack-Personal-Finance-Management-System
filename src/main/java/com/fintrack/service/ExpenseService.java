@@ -4,6 +4,8 @@ package com.fintrack.service;
 import java.time.LocalDate;
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.fintrack.dto.ExpenseRequest;
@@ -97,22 +99,37 @@ public class ExpenseService {
 
     // Get Transactions by Date Range
     public List<ExpenseResponse> getTransactionsByDateRange(
-        LocalDate startDate,
-        LocalDate endDate) {
+            LocalDate startDate,
+            LocalDate endDate) {
 
-    List<Expense> expenses =
-            expenseRepository.findByTransactionDateBetween(startDate, endDate);
+        List<Expense> expenses =
+                expenseRepository.findByTransactionDateBetween(startDate, endDate);
 
-    return expenses.stream()
-            .map(expense -> new ExpenseResponse(
-                    expense.getId(),
-                    expense.getTitle(),
-                    expense.getAmount(),
-                    expense.getCategory(),
-                    expense.getType(),
-                    expense.getTransactionDate()
-            ))
-            .toList();
+        return expenses.stream()
+                .map(expense -> new ExpenseResponse(
+                        expense.getId(),
+                        expense.getTitle(),
+                        expense.getAmount(),
+                        expense.getCategory(),
+                        expense.getType(),
+                        expense.getTransactionDate()
+                ))
+                .toList();
+    }
+
+    // Get Paginated Expenses
+    public Page<ExpenseResponse> getPaginatedExpenses(Pageable pageable) {
+
+        Page<Expense> expenses = expenseRepository.findAll(pageable);
+
+        return expenses.map(expense -> new ExpenseResponse(
+                expense.getId(),
+                expense.getTitle(),
+                expense.getAmount(),
+                expense.getCategory(),
+                expense.getType(),
+                expense.getTransactionDate()
+        ));
     }
 
     // Update Expense

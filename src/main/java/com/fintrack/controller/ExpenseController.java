@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import com.fintrack.dto.ExpenseRequest;
 import com.fintrack.dto.ExpenseResponse;
@@ -86,5 +88,11 @@ public List<ExpenseResponse> getTransactionsByDateRange(
         expenseService.deleteExpense(id);
 
         return "Expense deleted successfully!";
+    }
+    // Get Paginated Expenses
+    @GetMapping("/api/expenses/paginated")
+    public Page<ExpenseResponse> getPaginatedExpenses(Pageable pageable) {
+
+    return expenseService.getPaginatedExpenses(pageable);
     }
 }
