@@ -21,8 +21,33 @@ public class CategoryService {
         this.categoryRepository = categoryRepository;
     }
 
+    // Check Duplicate Category
+    private void validateDuplicateCategory(
+            String name,
+            TransactionType type,
+            Long currentCategoryId) {
+
+        List<Category> categories = categoryRepository.findByName(name);
+
+        boolean duplicateExists = categories.stream()
+                .anyMatch(category ->
+                        category.getType() == type &&
+                        !category.getId().equals(currentCategoryId));
+
+        if (duplicateExists) {
+            throw new RuntimeException(
+                    "Category already exists with this name and type");
+        }
+    }
+
     // Create Category
     public CategoryResponse addCategory(CategoryRequest request) {
+
+        validateDuplicateCategory(
+                request.getName(),
+                request.getType(),
+                null
+        );
 
         Category category = new Category();
 
@@ -57,6 +82,12 @@ public class CategoryService {
 
         Category category = categoryRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Category not found"));
+
+        validateDuplicateCategory(
+                request.getName(),
+                request.getType(),
+                id
+        );
 
         category.setName(request.getName());
         category.setType(request.getType());
