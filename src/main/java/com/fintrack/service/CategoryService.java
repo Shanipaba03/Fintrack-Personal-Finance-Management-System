@@ -9,6 +9,7 @@ import com.fintrack.dto.CategoryRequest;
 import com.fintrack.dto.CategoryResponse;
 import com.fintrack.entity.Category;
 import com.fintrack.entity.TransactionType;
+import com.fintrack.exception.DuplicateCategoryException;
 import com.fintrack.repository.CategoryRepository;
 
 @Service
@@ -34,10 +35,8 @@ public class CategoryService {
                         category.getType() == type &&
                         !category.getId().equals(currentCategoryId));
 
-        if (duplicateExists) {
-            throw new RuntimeException(
-                    "Category already exists with this name and type");
-        }
+        throw new DuplicateCategoryException(
+        "Category already exists with this name and type");
     }
 
     // Create Category
