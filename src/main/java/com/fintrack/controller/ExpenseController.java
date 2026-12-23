@@ -57,26 +57,33 @@ public class ExpenseController {
         return expenseService.getTransactionsByType(type);
     }
 
-    // Get Transactions by Category
+    // Get Transactions by Category ID
     @GetMapping("/api/expenses/category")
     public List<ExpenseResponse> getTransactionsByCategory(
-            @RequestParam String category) {
+            @RequestParam Long categoryId) {
 
-        return expenseService.getTransactionsByCategory(category);
+        return expenseService.getTransactionsByCategory(categoryId);
     }
 
     // Get Transactions by Date Range
     @GetMapping("/api/expenses/date-range")
     public List<ExpenseResponse> getTransactionsByDateRange(
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
+            @RequestParam
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate startDate,
 
-        return expenseService.getTransactionsByDateRange(startDate, endDate);
+            @RequestParam
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate endDate) {
+
+        return expenseService.getTransactionsByDateRange(
+                startDate, endDate);
     }
 
     // Get Paginated Expenses
     @GetMapping("/api/expenses/paginated")
-    public Page<ExpenseResponse> getPaginatedExpenses(Pageable pageable) {
+    public Page<ExpenseResponse> getPaginatedExpenses(
+            Pageable pageable) {
 
         return expenseService.getPaginatedExpenses(pageable);
     }

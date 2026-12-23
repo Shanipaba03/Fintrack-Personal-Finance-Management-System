@@ -8,31 +8,61 @@ import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.fintrack.dto.DashboardSummary;
 import com.fintrack.dto.ExpenseRequest;
 import com.fintrack.dto.ExpenseResponse;
+import com.fintrack.entity.Category;
 import com.fintrack.entity.Expense;
 import com.fintrack.entity.TransactionType;
+import com.fintrack.repository.CategoryRepository;
 import com.fintrack.repository.ExpenseRepository;
 
 @Service
+@Transactional
 public class ExpenseService {
 
     private final ExpenseRepository expenseRepository;
+    private final CategoryRepository categoryRepository;
 
-    public ExpenseService(ExpenseRepository expenseRepository) {
+    // Constructor Injection
+    public ExpenseService(
+            ExpenseRepository expenseRepository,
+            CategoryRepository categoryRepository) {
+
         this.expenseRepository = expenseRepository;
+        this.categoryRepository = categoryRepository;
+    }
+
+    // Find and validate Category
+    private Category getCategory(Long categoryId, TransactionType type) {
+
+        Category category = categoryRepository.findById(categoryId)
+                .orElseThrow(() ->
+                        new RuntimeException("Category not found"));
+
+        if (category.getType() != type) {
+            throw new RuntimeException(
+                    "Category type does not match transaction type");
+        }
+
+        return category;
     }
 
     // Create Expense
     public ExpenseResponse addExpense(ExpenseRequest request) {
 
+        Category category = getCategory(
+                request.getCategoryId(),
+                request.getType()
+        );
+
         Expense expense = new Expense();
 
         expense.setTitle(request.getTitle());
         expense.setAmount(request.getAmount());
-        expense.setCategory(request.getCategory());
+        expense.setCategory(category);
         expense.setType(request.getType());
         expense.setTransactionDate(request.getTransactionDate());
 
@@ -51,7 +81,8 @@ public class ExpenseService {
     }
 
     // Filter by Transaction Type
-    public List<ExpenseResponse> getTransactionsByType(TransactionType type) {
+    public List<ExpenseResponse> getTransactionsByType(
+            TransactionType type) {
 
         return expenseRepository.findByType(type)
                 .stream()
@@ -59,10 +90,11 @@ public class ExpenseService {
                 .toList();
     }
 
-    // Filter by Category
-    public List<ExpenseResponse> getTransactionsByCategory(String category) {
+    // Filter by Category ID
+    public List<ExpenseResponse> getTransactionsByCategory(
+            Long categoryId) {
 
-        return expenseRepository.findByCategory(category)
+        return expenseRepository.findByCategory_Id(categoryId)
                 .stream()
                 .map(this::convertToResponse)
                 .toList();
@@ -81,21 +113,30 @@ public class ExpenseService {
     }
 
     // Pagination and Sorting
-    public Page<ExpenseResponse> getPaginatedExpenses(Pageable pageable) {
+    public Page<ExpenseResponse> getPaginatedExpenses(
+            Pageable pageable) {
 
         return expenseRepository.findAll(pageable)
                 .map(this::convertToResponse);
     }
 
     // Update Expense
-    public ExpenseResponse updateExpense(Long id, ExpenseRequest request) {
+    public ExpenseResponse updateExpense(
+            Long id,
+            ExpenseRequest request) {
 
         Expense expense = expenseRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Expense not found"));
+                .orElseThrow(() ->
+                        new RuntimeException("Expense not found"));
+
+        Category category = getCategory(
+                request.getCategoryId(),
+                request.getType()
+        );
 
         expense.setTitle(request.getTitle());
         expense.setAmount(request.getAmount());
-        expense.setCategory(request.getCategory());
+        expense.setCategory(category);
         expense.setType(request.getType());
         expense.setTransactionDate(request.getTransactionDate());
 
@@ -108,7 +149,8 @@ public class ExpenseService {
     public void deleteExpense(Long id) {
 
         Expense expense = expenseRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Expense not found"));
+                .orElseThrow(() ->
+                        new RuntimeException("Expense not found"));
 
         expenseRepository.delete(expense);
     }
@@ -116,27 +158,29 @@ public class ExpenseService {
     // Get Total by Transaction Type
     public BigDecimal getTotalByType(TransactionType type) {
 
-        BigDecimal total = expenseRepository.sumAmountByType(type);
+        BigDecimal total =
+                expenseRepository.sumAmountByType(type);
 
         return total != null ? total : BigDecimal.ZERO;
     }
 
-
-     
-      // Get Dashboard Summary
+    // Get Dashboard Summary
     public DashboardSummary getDashboardSummary() {
 
-    BigDecimal totalIncome = getTotalByType(TransactionType.INCOME);
+        BigDecimal totalIncome =
+                getTotalByType(TransactionType.INCOME);
 
-    BigDecimal totalExpenses = getTotalByType(TransactionType.EXPENSE);
+        BigDecimal totalExpenses =
+                getTotalByType(TransactionType.EXPENSE);
 
-    BigDecimal balance = totalIncome.subtract(totalExpenses);
+        BigDecimal balance =
+                totalIncome.subtract(totalExpenses);
 
-    return new DashboardSummary(
-            totalIncome,
-            totalExpenses,
-            balance
-    );
+        return new DashboardSummary(
+                totalIncome,
+                totalExpenses,
+                balance
+        );
     }
 
     // Convert Entity to Response DTO
@@ -146,7 +190,8 @@ public class ExpenseService {
                 expense.getId(),
                 expense.getTitle(),
                 expense.getAmount(),
-                expense.getCategory(),
+                expense.getCategory().getId(),
+                expense.getCategory().getName(),
                 expense.getType(),
                 expense.getTransactionDate()
         );

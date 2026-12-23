@@ -11,7 +11,8 @@ public class ExpenseResponse {
     private final Long id;
     private final String title;
     private final BigDecimal amount;
-    private final String category;
+    private final Long categoryId;
+    private final String categoryName;
     private final TransactionType type;
     private final LocalDate transactionDate;
 
@@ -19,14 +20,16 @@ public class ExpenseResponse {
             Long id,
             String title,
             BigDecimal amount,
-            String category,
+            Long categoryId,
+            String categoryName,
             TransactionType type,
             LocalDate transactionDate) {
 
         this.id = id;
         this.title = title;
         this.amount = amount;
-        this.category = category;
+        this.categoryId = categoryId;
+        this.categoryName = categoryName;
         this.type = type;
         this.transactionDate = transactionDate;
     }
@@ -43,8 +46,12 @@ public class ExpenseResponse {
         return amount;
     }
 
-    public String getCategory() {
-        return category;
+    public Long getCategoryId() {
+        return categoryId;
+    }
+
+    public String getCategoryName() {
+        return categoryName;
     }
 
     public TransactionType getType() {
@@ -55,3 +62,4 @@ public class ExpenseResponse {
         return transactionDate;
     }
 }
+

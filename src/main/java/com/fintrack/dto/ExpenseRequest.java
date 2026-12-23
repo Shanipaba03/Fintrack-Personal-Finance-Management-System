@@ -19,8 +19,9 @@ public class ExpenseRequest {
     @Positive(message = "Amount must be greater than zero")
     private BigDecimal amount;
 
-    @NotBlank(message = "Category is required")
-    private String category;
+    @NotNull(message = "Category ID is required")
+    @Positive(message = "Category ID must be greater than zero")
+    private Long categoryId;
 
     @NotNull(message = "Transaction type is required")
     private TransactionType type;
@@ -44,12 +45,12 @@ public class ExpenseRequest {
         this.amount = amount;
     }
 
-    public String getCategory() {
-        return category;
+    public Long getCategoryId() {
+        return categoryId;
     }
 
-    public void setCategory(String category) {
-        this.category = category;
+    public void setCategoryId(Long categoryId) {
+        this.categoryId = categoryId;
     }
 
     public TransactionType getType() {
