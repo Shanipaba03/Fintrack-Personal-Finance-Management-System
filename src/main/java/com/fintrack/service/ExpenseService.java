@@ -1,6 +1,7 @@
 
 package com.fintrack.service;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -8,6 +9,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import com.fintrack.dto.DashboardSummary;
 import com.fintrack.dto.ExpenseRequest;
 import com.fintrack.dto.ExpenseResponse;
 import com.fintrack.entity.Expense;
@@ -36,100 +38,53 @@ public class ExpenseService {
 
         Expense savedExpense = expenseRepository.save(expense);
 
-        return new ExpenseResponse(
-                savedExpense.getId(),
-                savedExpense.getTitle(),
-                savedExpense.getAmount(),
-                savedExpense.getCategory(),
-                savedExpense.getType(),
-                savedExpense.getTransactionDate()
-        );
+        return convertToResponse(savedExpense);
     }
 
     // Get All Expenses
     public List<ExpenseResponse> getAllExpenses() {
 
-        List<Expense> expenses = expenseRepository.findAll();
-
-        return expenses.stream()
-                .map(expense -> new ExpenseResponse(
-                        expense.getId(),
-                        expense.getTitle(),
-                        expense.getAmount(),
-                        expense.getCategory(),
-                        expense.getType(),
-                        expense.getTransactionDate()
-                ))
+        return expenseRepository.findAll()
+                .stream()
+                .map(this::convertToResponse)
                 .toList();
     }
 
-    // Get Expenses by Transaction Type
+    // Filter by Transaction Type
     public List<ExpenseResponse> getTransactionsByType(TransactionType type) {
 
-        List<Expense> expenses = expenseRepository.findByType(type);
-
-        return expenses.stream()
-                .map(expense -> new ExpenseResponse(
-                        expense.getId(),
-                        expense.getTitle(),
-                        expense.getAmount(),
-                        expense.getCategory(),
-                        expense.getType(),
-                        expense.getTransactionDate()
-                ))
+        return expenseRepository.findByType(type)
+                .stream()
+                .map(this::convertToResponse)
                 .toList();
     }
 
-    // Get Transactions by Category
+    // Filter by Category
     public List<ExpenseResponse> getTransactionsByCategory(String category) {
 
-        List<Expense> expenses = expenseRepository.findByCategory(category);
-
-        return expenses.stream()
-                .map(expense -> new ExpenseResponse(
-                        expense.getId(),
-                        expense.getTitle(),
-                        expense.getAmount(),
-                        expense.getCategory(),
-                        expense.getType(),
-                        expense.getTransactionDate()
-                ))
+        return expenseRepository.findByCategory(category)
+                .stream()
+                .map(this::convertToResponse)
                 .toList();
     }
 
-    // Get Transactions by Date Range
+    // Filter by Date Range
     public List<ExpenseResponse> getTransactionsByDateRange(
             LocalDate startDate,
             LocalDate endDate) {
 
-        List<Expense> expenses =
-                expenseRepository.findByTransactionDateBetween(startDate, endDate);
-
-        return expenses.stream()
-                .map(expense -> new ExpenseResponse(
-                        expense.getId(),
-                        expense.getTitle(),
-                        expense.getAmount(),
-                        expense.getCategory(),
-                        expense.getType(),
-                        expense.getTransactionDate()
-                ))
+        return expenseRepository
+                .findByTransactionDateBetween(startDate, endDate)
+                .stream()
+                .map(this::convertToResponse)
                 .toList();
     }
 
-    // Get Paginated Expenses
+    // Pagination and Sorting
     public Page<ExpenseResponse> getPaginatedExpenses(Pageable pageable) {
 
-        Page<Expense> expenses = expenseRepository.findAll(pageable);
-
-        return expenses.map(expense -> new ExpenseResponse(
-                expense.getId(),
-                expense.getTitle(),
-                expense.getAmount(),
-                expense.getCategory(),
-                expense.getType(),
-                expense.getTransactionDate()
-        ));
+        return expenseRepository.findAll(pageable)
+                .map(this::convertToResponse);
     }
 
     // Update Expense
@@ -146,14 +101,7 @@ public class ExpenseService {
 
         Expense updatedExpense = expenseRepository.save(expense);
 
-        return new ExpenseResponse(
-                updatedExpense.getId(),
-                updatedExpense.getTitle(),
-                updatedExpense.getAmount(),
-                updatedExpense.getCategory(),
-                updatedExpense.getType(),
-                updatedExpense.getTransactionDate()
-        );
+        return convertToResponse(updatedExpense);
     }
 
     // Delete Expense
@@ -163,5 +111,44 @@ public class ExpenseService {
                 .orElseThrow(() -> new RuntimeException("Expense not found"));
 
         expenseRepository.delete(expense);
+    }
+
+    // Get Total by Transaction Type
+    public BigDecimal getTotalByType(TransactionType type) {
+
+        BigDecimal total = expenseRepository.sumAmountByType(type);
+
+        return total != null ? total : BigDecimal.ZERO;
+    }
+
+
+     
+      // Get Dashboard Summary
+    public DashboardSummary getDashboardSummary() {
+
+    BigDecimal totalIncome = getTotalByType(TransactionType.INCOME);
+
+    BigDecimal totalExpenses = getTotalByType(TransactionType.EXPENSE);
+
+    BigDecimal balance = totalIncome.subtract(totalExpenses);
+
+    return new DashboardSummary(
+            totalIncome,
+            totalExpenses,
+            balance
+    );
+    }
+
+    // Convert Entity to Response DTO
+    private ExpenseResponse convertToResponse(Expense expense) {
+
+        return new ExpenseResponse(
+                expense.getId(),
+                expense.getTitle(),
+                expense.getAmount(),
+                expense.getCategory(),
+                expense.getType(),
+                expense.getTransactionDate()
+        );
     }
 }

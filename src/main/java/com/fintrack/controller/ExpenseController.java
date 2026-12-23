@@ -4,6 +4,8 @@ package com.fintrack.controller;
 import java.time.LocalDate;
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,9 +15,8 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 
+import com.fintrack.dto.DashboardSummary;
 import com.fintrack.dto.ExpenseRequest;
 import com.fintrack.dto.ExpenseResponse;
 import com.fintrack.entity.TransactionType;
@@ -55,22 +56,37 @@ public class ExpenseController {
 
         return expenseService.getTransactionsByType(type);
     }
+
     // Get Transactions by Category
     @GetMapping("/api/expenses/category")
     public List<ExpenseResponse> getTransactionsByCategory(
-        @RequestParam String category) {
+            @RequestParam String category) {
 
-    return expenseService.getTransactionsByCategory(category);
-}
+        return expenseService.getTransactionsByCategory(category);
+    }
+
     // Get Transactions by Date Range
-@GetMapping("/api/expenses/date-range")
-public List<ExpenseResponse> getTransactionsByDateRange(
-        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
-        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
+    @GetMapping("/api/expenses/date-range")
+    public List<ExpenseResponse> getTransactionsByDateRange(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
 
-    return expenseService.getTransactionsByDateRange(startDate, endDate);
-}
+        return expenseService.getTransactionsByDateRange(startDate, endDate);
+    }
 
+    // Get Paginated Expenses
+    @GetMapping("/api/expenses/paginated")
+    public Page<ExpenseResponse> getPaginatedExpenses(Pageable pageable) {
+
+        return expenseService.getPaginatedExpenses(pageable);
+    }
+
+    // Dashboard Summary
+    @GetMapping("/api/dashboard/summary")
+    public DashboardSummary getDashboardSummary() {
+
+        return expenseService.getDashboardSummary();
+    }
 
     // Update Expense
     @PutMapping("/api/expenses/{id}")
@@ -88,11 +104,5 @@ public List<ExpenseResponse> getTransactionsByDateRange(
         expenseService.deleteExpense(id);
 
         return "Expense deleted successfully!";
-    }
-    // Get Paginated Expenses
-    @GetMapping("/api/expenses/paginated")
-    public Page<ExpenseResponse> getPaginatedExpenses(Pageable pageable) {
-
-    return expenseService.getPaginatedExpenses(pageable);
     }
 }
